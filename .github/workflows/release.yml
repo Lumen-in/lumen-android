@@ -22,5 +22,5 @@ jobs:
         run: |
           cp "$(find apk -name '*universal*.apk' | head -1)" Lumen.apk
           gh release create v1.12 Lumen.apk --repo "$GITHUB_REPOSITORY" \
-            --target e700426 --latest --title "Lumen for Android" \
-            --notes "Lumen for Android, licensed under GPL-3.0. Source and credits are in this repository (see NOTICE). Uninstall any older test build before installing."
+            --target main --latest --title "Lumen for Android" \
+            --notes "Lumen for Android, licensed under GPL-3.0. Source for this APK: https://github.com/Lumen-in/lumen-android/tree/e700426 (credits in NOTICE). Uninstall any older test build before installing."
