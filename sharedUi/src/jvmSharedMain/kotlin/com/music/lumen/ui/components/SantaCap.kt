@@ -40,8 +40,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /** Whether the Santa cap is worn: 1 December to 6 January. */
-fun isHolidaySeason(today: LocalDate = LocalDate.now()): Boolean =
-    today.month == Month.DECEMBER || (today.month == Month.JANUARY && today.dayOfMonth <= 6)
+fun isHolidaySeason(today: LocalDate = LocalDate.now()): Boolean = false // Lumen wears no cap
 
 /**
  * The cap's drawing space. Everything in [drawCap] is in these units, the

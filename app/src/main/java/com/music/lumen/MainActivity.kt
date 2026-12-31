@@ -1,5 +1,6 @@
 package com.music.lumen
 
+import com.music.lumen.ui.player.lumenFireflies
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -6440,6 +6441,11 @@ private fun LumenApp(
                 },
                 onDismiss = { confirmBitPerfect = null },
             )
+        }
+
+        // Fireflies over every screen, in a layer of their own so only they redraw.
+        if (!reducePlayerMotion) {
+            Box(Modifier.fillMaxSize().graphicsLayer().lumenFireflies(16))
         }
 
         com.music.lumen.ui.components.LumenIconRush(navigator.visibleRoute() == AppRoute.Settings)
