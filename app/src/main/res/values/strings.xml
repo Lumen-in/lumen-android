@@ -1658,4 +1658,5 @@
     <string name="lumen_jam_notice">Jam uses the Listen Together server run by another open-source project, not a Lumen server (see Licences). Party member names and what the party plays are sent to it.</string>
     <string name="sponsorblock_title">SponsorBlock</string>
     <string name="sponsorblock_subtitle">Skip talking and sponsor parts in music videos</string>
+    <string name="replay_year_story">Your year in review</string>
 </resources>

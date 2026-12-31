@@ -2663,7 +2663,7 @@ private fun LumenApp(
     val (replay, setReplayPeriod) = rememberReplayState(replayOpen, replayPageOpen)
     // The year the Home button offers. Read only while Home or the story is up.
     val replayYear = com.music.lumen.ui.replay.year.rememberReplayYear(
-        active = selectedTab == TAB_HOME || yearStoryOpen,
+        active = true,
     )
     val replayYearDescription = replayYear?.let {
         stringResource(R.string.replay_year_open, it.year.toString())
@@ -3435,6 +3435,11 @@ private fun LumenApp(
                                     onOpenSection = { navigator.push(AppRoute.SettingsSection(it)) },
                                     onOpenChoice = { navigator.push(AppRoute.SettingsChoice(it)) },
                                     windowWidth = windowWidth,
+                                    onOpenReplayYear = if (replayYear != null) {
+                                        { yearStoryOpen = true }
+                                    } else {
+                                        null
+                                    },
                                     signedIn = signedIn,
                                     account = account,
                                     onSignIn = {
@@ -3764,7 +3769,7 @@ private fun LumenApp(
                                     onMoodsShowAll = { navigator.push(AppRoute.Moods) },
                                     // Nothing on Home is seen while the greeting covers it.
                                     artworkMotion = artworkMotion,
-                                    replayYear = replayYearBadge,
+                                    replayYear = null,
                                     homeLayout = homeLayout,
                                     onSantaCapTap = playChristmas,
                                     onTopPickLongPress = { pick ->

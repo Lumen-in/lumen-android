@@ -1,5 +1,7 @@
 package com.music.lumen.ui.screens
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.border
 import com.music.lumen.ui.player.lumenFireflies
 
 import com.music.lumen.ui.icons.LumenIcons
@@ -203,6 +205,8 @@ fun SettingsScreen(
     onAccountScrobbling: () -> Unit,
     onEqualizer: () -> Unit,
     onOpenReplay: () -> Unit,
+    /** The year in review, when there is one to tell. */
+    onOpenReplayYear: (() -> Unit)? = null,
     /** Opens [DriveBackupScreen], under Backup and Restore. */
     onDriveBackup: () -> Unit,
     onLyricsSources: () -> Unit,
@@ -2066,6 +2070,12 @@ fun SettingsScreen(
                     onClick = onOpenReplay,
                 )
             }
+            if (onOpenReplayYear != null) {
+                val yearTitle = stringResource(R.string.replay_year_story)
+                row(yearTitle, "replay", "wrapped") {
+                    SettingsRow(icon = SfIcons.BarChart, title = yearTitle, onClick = onOpenReplayYear)
+                }
+            }
             val workOutGenresTitle = stringResource(R.string.work_out_genres)
             row(workOutGenresTitle, "genre", "replay") {
                 SettingsRow(
@@ -2415,7 +2425,7 @@ fun SettingsScreen(
                 }
                 append("\nDeveloper: ")
                 withLink(LinkAnnotation.Url("https://github.com/Lumen-in", linkStyles)) {
-                    append("RISHABH SAH")
+                    append("Cold Ash")
                 }
                 append("\n")
                 withLink(LinkAnnotation.Url("https://github.com/Lumen-in/lumen-android/blob/lumen-bitchord/NOTICE", linkStyles)) {
@@ -2906,14 +2916,15 @@ private fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectOutput.St
 
 // ---- Building blocks --------------------------------------------------------
 
-internal val GroupShape = RoundedCornerShape(14.dp)
+internal val GroupShape = RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomEnd = 30.dp, bottomStart = 12.dp)
+private val CHIP_SIZE = 36.dp
 internal val GROUP_INSET = 16.dp
 internal val ROW_INSET = 16.dp
 internal val ICON_SIZE = 22.dp
 internal val ICON_GAP = 14.dp
 
 /** Where a row's text starts — dividers are inset to match, as on iOS. */
-internal val TEXT_INSET = ROW_INSET + ICON_SIZE + ICON_GAP
+internal val TEXT_INSET = ROW_INSET + 36.dp + ICON_GAP
 
 /**
  * What is typed into the field under the Settings title, and whether anything
@@ -3033,13 +3044,33 @@ private inline fun SearchableSettingsGroup(
  */
 @Composable
 internal fun SettingsPageTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.displayLarge,
-        color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
-    )
+    val accent = MaterialTheme.colorScheme.primary
+    val shape = GroupShape
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = GROUP_INSET, end = GROUP_INSET, top = 8.dp, bottom = 14.dp)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.55f), accent.copy(alpha = 0.10f))))
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent)))
+            .border(1.dp, glassEdge(accent), shape)
+            .padding(horizontal = 20.dp, vertical = 22.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.displayLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f),
+        )
+        Image(painterResource(R.drawable.ic_logo), contentDescription = null, modifier = Modifier.size(44.dp))
+    }
 }
+
+/** The lit rim of a pane of glass: bright where the light falls, the accent where it leaves. */
+private fun glassEdge(accent: Color) = Brush.linearGradient(
+    listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.06f), accent.copy(alpha = 0.55f)),
+)
 
 /**
  * One inset card of rows, with an uppercase header above and an optional
@@ -3053,27 +3084,37 @@ internal fun SettingsGroup(
     topSpacing: Dp = 26.dp,
     content: @Composable () -> Unit,
 ) {
+    val accent = MaterialTheme.colorScheme.primary
     if (header != null) {
-        Text(
-            text = header.uppercase(Locale.ROOT),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(
-                start = GROUP_INSET + 4.dp,
-                end = GROUP_INSET,
-                top = 26.dp,
-                bottom = 8.dp,
-            ),
-        )
+        Row(
+            modifier = Modifier.padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET, top = 26.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(4.dp, 18.dp).clip(CircleShape).background(accent))
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = header,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+        }
     } else {
         Spacer(Modifier.height(topSpacing))
     }
+    // Glass from gradients alone: no blur pass, so it costs next to nothing while scrolling.
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = GROUP_INSET)
             .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.09f), Color.Transparent, accent.copy(alpha = 0.10f)),
+                ),
+            )
+            .border(1.dp, glassEdge(accent), GroupShape),
     ) {
         content()
     }
@@ -3161,21 +3202,24 @@ internal fun SettingsRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (iconContent != null) {
-            iconContent()
-        } else if (iconPainter != null) {
-            Icon(
-                painter = iconPainter,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
-            )
-        } else if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
-            )
+            Box(Modifier.size(CHIP_SIZE), contentAlignment = Alignment.Center) { iconContent() }
+        } else if (iconPainter != null || icon != null) {
+            val accent = MaterialTheme.colorScheme.primary
+            val tile = RoundedCornerShape(topStart = 14.dp, topEnd = 6.dp, bottomEnd = 14.dp, bottomStart = 6.dp)
+            Box(
+                Modifier
+                    .size(CHIP_SIZE)
+                    .clip(tile)
+                    .background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.35f))))
+                    .border(1.dp, Color.White.copy(alpha = 0.30f), tile),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (iconPainter != null) {
+                    Icon(iconPainter, contentDescription = null, tint = Color.White, modifier = Modifier.size(ICON_SIZE))
+                } else if (icon != null) {
+                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(ICON_SIZE))
+                }
+            }
         }
         Spacer(Modifier.width(ICON_GAP))
         Column(Modifier.weight(1f)) {
@@ -3476,14 +3520,37 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */
 @Composable
 private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
-    SettingsGroup {
-        SettingsCategory.entries.forEachIndexed { index, category ->
-            if (index > 0) RowDivider()
-            SettingsRow(
-                icon = category.icon,
-                title = stringResource(category.title),
-                onClick = { onOpen(category) },
-            )
+    val accent = MaterialTheme.colorScheme.primary
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(start = GROUP_INSET, end = GROUP_INSET, top = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SettingsCategory.entries.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                pair.forEach { category ->
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 104.dp)
+                            .clip(GroupShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
+                            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent, accent.copy(alpha = 0.22f))))
+                            .border(1.dp, glassEdge(accent), GroupShape)
+                            .clickable { onOpen(category) }
+                            .padding(16.dp),
+                    ) {
+                        Icon(category.icon, contentDescription = null, tint = accent, modifier = Modifier.size(28.dp))
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            text = stringResource(category.title),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
     }
 }
