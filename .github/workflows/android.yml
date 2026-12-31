@@ -15,4 +15,5 @@ jobs:
       - name: Check the code for Android 12+
         run: |
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          export BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android="--target=aarch64-linux-android31"
           cargo ndk -t arm64-v8a --platform 31 check --locked --keep-going
