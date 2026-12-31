@@ -1,4 +1,4 @@
-name: Lumen APK (BitChord base)
+name: Lumen APK (Lumen base)
 on:
   push:
   workflow_dispatch:
