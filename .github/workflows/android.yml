@@ -1,20 +1,39 @@
-name: Android check
+name: Android APK
 on:
   push:
   workflow_dispatch:
 jobs:
-  check:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
       - name: Install Rust for Android
-        run: rustup update stable && rustup default stable && rustup target add aarch64-linux-android
+        run: rustup update stable && rustup default stable && rustup target add aarch64-linux-android armv7-linux-androideabi
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
-      - name: Check the code for Android 12+
+      - name: Build the app's library
         run: |
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           SYSROOT="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+          # Android loads a library, not a program. Added here so desktop builds stay as they were.
+          printf '\n[lib]\nname = "ytm_rs"\npath = "src/main.rs"\n' >> Cargo.toml
+          export CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4
           env "BINDGEN_EXTRA_CLANG_ARGS_aarch64-linux-android=--sysroot=$SYSROOT --target=aarch64-linux-android31" \
-            cargo ndk -t arm64-v8a --platform 31 check --locked --keep-going
+              "BINDGEN_EXTRA_CLANG_ARGS_armv7-linux-androideabi=--sysroot=$SYSROOT --target=armv7a-linux-androideabi31" \
+            cargo ndk -t arm64-v8a -t armeabi-v7a --platform 31 -o android/app/src/main/jniLibs \
+              rustc --release --locked --lib --crate-type cdylib
+      - name: Package the APK
+        run: gradle -p android assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumen-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

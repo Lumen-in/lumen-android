@@ -10,10 +10,15 @@
 
 use std::path::PathBuf;
 
+#[cfg(not(target_os = "android"))]
 use tao::event::{Event, WindowEvent};
+#[cfg(not(target_os = "android"))]
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
+#[cfg(not(target_os = "android"))]
 use tao::platform::run_return::EventLoopExtRunReturn;
+#[cfg(not(target_os = "android"))]
 use tao::window::WindowBuilder;
+#[cfg(not(target_os = "android"))]
 use wry::{PageLoadEvent, WebContext, WebViewBuilder};
 
 /// Which sign-in.
@@ -79,6 +84,7 @@ const SAFARI_UA: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWe
 pub const FLAG: &str = "--login";
 pub const SPOTIFY_FLAG: &str = "--login-spotify";
 
+#[cfg(not(target_os = "android"))]
 /// Show the sign-in window in a child process; `done` is called exactly once.
 pub fn spawn(site: Site, profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send + 'static) {
     std::thread::Builder::new()
@@ -215,6 +221,7 @@ pub fn webkit_env(cmd: &mut std::process::Command) {
     }
 }
 
+#[cfg(not(target_os = "android"))]
 /// Entry point of the child process: run the window and report on stdout.
 pub fn child_main(site: Site, profile_dir: PathBuf) {
     match run(site, profile_dir) {
@@ -225,6 +232,7 @@ pub fn child_main(site: Site, profile_dir: PathBuf) {
     }
 }
 
+#[cfg(not(target_os = "android"))]
 /// Put the webview in its window. On Linux it goes in the GTK box tao made for it:
 /// wry's plain `build` only works with an X11 window that already exists, and these
 /// start hidden (and Wayland has no such window at all).
@@ -239,12 +247,14 @@ pub fn build_in<'a>(builder: WebViewBuilder<'a>, window: &'a tao::window::Window
     builder.build(window)
 }
 
+#[cfg(not(target_os = "android"))]
 /// The cookies the browser would send to `url`.
 #[cfg(not(target_os = "macos"))]
 fn cookies_for(webview: &wry::WebView, url: &str) -> wry::Result<Vec<wry::cookie::Cookie<'static>>> {
     webview.cookies_for_url(url)
 }
 
+#[cfg(not(target_os = "android"))]
 /// On macOS wry's `cookies_for_url` keeps only cookies set for exactly the page's host, so
 /// Google's, set for `.youtube.com`, never came back and signing in never finished.
 #[cfg(target_os = "macos")]
@@ -323,6 +333,7 @@ fn edit_menu() -> Option<tray_icon::menu::Menu> {
     Some(menu)
 }
 
+#[cfg(not(target_os = "android"))]
 fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
     let mut event_loop = EventLoopBuilder::<()>::with_user_event().build();
 
@@ -443,3 +454,12 @@ mod tests {
         assert!(!domain_matches("evilyoutube.com", ".youtube.com"));
     }
 }
+
+/// Signing in needs a web view, which the Android app doesn't have yet.
+#[cfg(target_os = "android")]
+pub fn spawn(_: Site, _: PathBuf, done: impl FnOnce(Outcome) + Send + 'static) {
+    done(Outcome::Failed("sign-in isn't available on Android yet".into()));
+}
+
+#[cfg(target_os = "android")]
+pub fn child_main(_: Site, _: PathBuf) {}

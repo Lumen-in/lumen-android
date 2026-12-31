@@ -1,0 +1,16 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "io.github.lumenin.lumen"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "io.github.lumenin.lumen"
+        minSdk 31
+        targetSdk 34
+        versionCode 67
+        versionName "6.7"
+    }
+}

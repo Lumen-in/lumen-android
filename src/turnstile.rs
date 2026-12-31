@@ -11,10 +11,15 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+#[cfg(not(target_os = "android"))]
 use tao::event::{Event, StartCause, WindowEvent};
+#[cfg(not(target_os = "android"))]
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
+#[cfg(not(target_os = "android"))]
 use tao::platform::run_return::EventLoopExtRunReturn;
+#[cfg(not(target_os = "android"))]
 use tao::window::WindowBuilder;
+#[cfg(not(target_os = "android"))]
 use wry::{PageLoadEvent, WebContext, WebViewBuilder};
 
 pub const FLAG: &str = "--turnstile";
@@ -27,6 +32,7 @@ const SHOW_AFTER: Duration = Duration::from_secs(15);
 const RETRY_WAIT: Duration = Duration::from_secs(20);
 /// Give up if nothing happens (e.g. the user ignores a shown challenge).
 const GIVE_UP_AFTER: Duration = Duration::from_secs(120);
+#[cfg(not(target_os = "android"))]
 /// The size the window is created and shown with (and centered with). It must not
 /// change later: show() resizing it would keep the frame's top-left
 /// fixed on macOS and knock the window off-center.
@@ -54,6 +60,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 "#;
 
+#[cfg(not(target_os = "android"))]
 /// Run the challenge in a child process; returns the Turnstile token.
 pub fn obtain(profile_dir: PathBuf) -> anyhow::Result<String> {
     let exe = std::env::current_exe()?;
@@ -87,6 +94,7 @@ pub fn obtain(profile_dir: PathBuf) -> anyhow::Result<String> {
     }
 }
 
+#[cfg(not(target_os = "android"))]
 /// Entry point of the child process.
 pub fn child_main(profile_dir: PathBuf) {
     match run(profile_dir) {
@@ -101,6 +109,7 @@ fn retryable_error(error: &serde_json::Value) -> bool {
     matches!(code, Some(110600 | 110620 | 200500 | 300000..=300999 | 600000..=600999))
 }
 
+#[cfg(not(target_os = "android"))]
 fn run(profile_dir: PathBuf) -> anyhow::Result<String> {
     let mut event_loop = EventLoopBuilder::<String>::with_user_event().build();
     // macOS: no Dock icon for a window that's usually never shown, and no taking over
@@ -237,6 +246,7 @@ fn run(profile_dir: PathBuf) -> anyhow::Result<String> {
     result
 }
 
+#[cfg(not(target_os = "android"))]
 /// Cloudflare wants an interaction; let the user see the widget. The window can appear
 /// around a song change while the user is typing in another app, so it must be visible
 /// and floating but must not take the keyboard. Showing alone would on Windows (and with
@@ -266,3 +276,12 @@ mod tests {
         }
     }
 }
+
+/// The check needs a web view, which the Android app doesn't have yet.
+#[cfg(target_os = "android")]
+pub fn obtain(_: PathBuf) -> anyhow::Result<String> {
+    anyhow::bail!("lyrics verification isn't available on Android yet")
+}
+
+#[cfg(target_os = "android")]
+pub fn child_main(_: PathBuf) {}

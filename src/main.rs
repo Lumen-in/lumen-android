@@ -1,5 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(target_os = "android")]
+extern crate android_rfd as rfd;
+#[cfg(target_os = "android")]
+mod android;
+
 // First: its tr! is used everywhere after.
 #[macro_use]
 mod i18n;
@@ -229,6 +234,8 @@ fn main() -> eframe::Result {
             ..Default::default()
         },
         wgpu_options: renderer::wgpu_options(),
+        #[cfg(target_os = "android")]
+        android_app: android::app(),
         ..Default::default()
     };
 
@@ -251,6 +258,9 @@ fn main() -> eframe::Result {
             i18n::init(language.as_deref());
 
             let ctx = cc.egui_ctx.clone();
+            // The layout is made for a desktop window: fit more of it on a phone.
+            #[cfg(target_os = "android")]
+            ctx.set_zoom_factor(0.8);
             theme::install_style(&ctx);
             theme::install_fonts(&ctx, "inter", &[]);
             theme::warm_fonts(&ctx);

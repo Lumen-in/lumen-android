@@ -24,6 +24,8 @@ memmap2 = "0.9.11"
 raw-window-handle = "0.6"
 reqwest = { version = "0.12", default-features = false, features = ["default-tls", "gzip", "json", "socks"] }
 rubato = "5.1.0"
+global-hotkey = "0.9"
+souvlaki = "0.8.3"
 rodio = { version = "0.23.0", default-features = false, features = ["playback", "symphonia-aac", "symphonia-alac", "symphonia-flac", "symphonia-isomp4", "symphonia-mp3", "symphonia-pcm", "symphonia-wav"] }
 rquickjs = "0.15.0"
 roxmltree = "0.21.1"
@@ -143,13 +145,14 @@ libc = "0.2"
 # Desktop only: media controls, sign-in window, file dialogs and global shortcuts.
 [target.'cfg(not(target_os = "android"))'.dependencies]
 eframe = { version = "0.37", default-features = false, features = ["accesskit"] }
-souvlaki = "0.8.3"
 tao = "0.37.1"
 wry = "0.57.0"
 rfd = "0.17.2"
-global-hotkey = "0.9"
 
 [target.'cfg(target_os = "android")'.dependencies]
+android-activity = { version = "0.6", features = ["native-activity"] }
+# File pickers are not written for Android yet: this answers "nothing picked".
+android-rfd = { path = "android/rfd" }
 eframe = { version = "0.37", default-features = false, features = ["android-native-activity"] }
 openssl = { version = "0.10", features = ["vendored"] }
 rquickjs = { version = "0.15.0", features = ["bindgen"] }

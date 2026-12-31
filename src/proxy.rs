@@ -807,6 +807,7 @@ async fn relay_one(client: &mut TcpStream) -> anyhow::Result<()> {
     Ok(())
 }
 
+#[cfg(not(target_os = "android"))]
 /// A sign-in window's webview. WebView2 follows Windows' proxy by itself, so only a
 /// custom proxy, or none at all, needs saying. (Chromium takes no password here: an
 /// authenticated proxy asks for it in the window.) WebKitGTK goes by the desktop's
