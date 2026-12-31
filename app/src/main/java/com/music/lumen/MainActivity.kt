@@ -463,6 +463,8 @@ class MainActivity : AppCompatActivity() {
         JamInviteLink.consume(intent)
         // Likewise for a link tapped or shared from another app — see [MusicLink].
         MusicLink.consume(intent)
+        // The 6.7 opening, laid over the app on a fresh start.
+        if (savedInstanceState == null) window.decorView.post { com.music.lumen.ui.components.LumenSplash.play(this) }
         setContent {
             val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
