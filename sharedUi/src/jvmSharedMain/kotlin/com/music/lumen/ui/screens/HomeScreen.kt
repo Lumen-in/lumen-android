@@ -281,13 +281,14 @@ fun HomeScreen(
             }
             // Speed dial leads Home once the feed lands (see
             // [withSpeedDialLeading]), so its grid holds that place meanwhile.
-            if (state is UiState.Loading && speedDialOn && !chipFeed) {
+            if (state is UiState.Loading && speedDialOn && !chipFeed && homeLayout.sections.isNotEmpty()) {
                 speedDialSkeleton()
             }
             // Top Picks can paint before the feed lands. Once it has, every
             // row — Top Picks, moods and shelves alike — is drawn in the
             // listener's own order by [homeRows].
             if (state !is UiState.Success && onTopPickClick != null && !chipFeed &&
+                homeLayout.sections.isNotEmpty() &&
                 homeLayout.isVisible(HomeLayout.TOP_PICKS)
             ) {
                 when {
@@ -480,12 +481,23 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
         if (shelves.isEmpty() && onMoodClick != null) {
             add(HomeSectionPref(HomeLayout.FIND_YOUR_MOOD, "Find Your Mood"))
         }
-    }.distinctBy { it.key }
+    }.distinctBy { it.key }.let { feed ->
+        // Lumen's own order, until the listener arranges Home themselves: moods
+        // first, the first four shelves bottom-up, then Top Picks. Later pages
+        // still add at the end.
+        if (layout.sections.isNotEmpty()) return@let feed
+        val moods = feed.filter { it.key == HomeLayout.FIND_YOUR_MOOD }
+        val picks = feed.filter { it.key == HomeLayout.TOP_PICKS }
+        val rows = feed - moods.toSet() - picks.toSet()
+        moods + rows.take(4).reversed() + picks + rows.drop(4)
+    }
     // The feed already avoids repeat titles, but a duplicate key must never
     // reach the lazy list: two items with one key would crash on scroll.
     val shelfByKey = shelves.distinctBy { HomeLayout.keyForShelf(it.title, RECENTS_TITLE) }
         .associateBy { HomeLayout.keyForShelf(it.title, RECENTS_TITLE) }
-    layout.arrange(natural).withSpeedDialLeading(speedDialKey, layout).forEach { section ->
+    val arranged = layout.arrange(natural)
+    val ordered = if (layout.sections.isEmpty()) arranged else arranged.withSpeedDialLeading(speedDialKey, layout)
+    ordered.forEach { section ->
         when (section.key) {
             HomeLayout.TOP_PICKS -> when {
                 !topPicks.isNullOrEmpty() -> item(key = "top-picks") {

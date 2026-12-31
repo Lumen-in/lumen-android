@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -77,7 +78,7 @@ object LumenSplash {
 }
 
 @Composable
-private fun Opening(onDone: () -> Unit) {
+private fun Opening(onClose: () -> Unit) {
     var t by remember { mutableFloatStateOf(0f) }
     var skip by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
@@ -88,8 +89,11 @@ private fun Opening(onDone: () -> Unit) {
             t = max(t + min((now - last) / 1e9f, 1f / 30f), skip)
             last = now
         }
-        onDone()
     }
+    // The thank-you note waits underneath and shows as the opening fades.
+    val leaving by remember { derivedStateOf { t >= OUT } }
+    val finished by remember { derivedStateOf { t >= SECS } }
+    if (leaving) LumenThanks(onClose)
     val tails = ImageBitmap.imageResource(R.drawable.splash_tails)
     val blade = ImageBitmap.imageResource(R.drawable.splash_blade)
     val glow = remember { glowSprite() }
@@ -101,7 +105,7 @@ private fun Opening(onDone: () -> Unit) {
             typeface = Typeface.DEFAULT_BOLD
         }
     }
-    Canvas(
+    if (!finished) Canvas(
         Modifier.fillMaxSize().pointerInput(Unit) {
             detectTapGestures { if (t > 0.2f) skip = OUT }
         },
