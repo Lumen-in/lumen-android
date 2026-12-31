@@ -345,6 +345,7 @@ object AppSettings {
      */
     val automixSameAlbum = MutableStateFlow(false)
     val skipSilence = MutableStateFlow(false)
+    val sponsorBlock = MutableStateFlow(true)
 
     /**
      * Copies the playing track into temporary storage while it streams, then
@@ -1269,6 +1270,7 @@ object AppSettings {
             )
         }.getOrDefault(AutomixPerformanceMode.BALANCED)
         skipSilence.value = prefs.getBoolean(KEY_SKIP_SILENCE, false)
+        sponsorBlock.value = prefs.getBoolean("sponsor_block", true)
         smartTrackBuffering.value = SmartBufferingPreference.read(prefs)
         outputPcmMode.value = runCatching {
             OutputPcmMode.valueOf(
@@ -1682,6 +1684,11 @@ object AppSettings {
     fun setAutomixPerformanceMode(value: AutomixPerformanceMode) {
         automixPerformanceMode.value = value
         prefs.edit().putString(KEY_AUTOMIX_PERFORMANCE_MODE, value.name).apply()
+    }
+
+    fun setSponsorBlock(value: Boolean) {
+        sponsorBlock.value = value
+        prefs.edit().putBoolean("sponsor_block", value).apply()
     }
 
     fun setSkipSilence(value: Boolean) {

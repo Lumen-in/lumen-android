@@ -24,28 +24,29 @@ import com.music.lumen.data.settings.AppFont
 // spots (Replay's rank badge) that want that specific red regardless of theme.
 val AccentRed = Color(0xFFFA2D48)
 
+// Lumen's own palette: firefly amber on a night-violet ground.
 private val DarkColors = darkColorScheme(
-    primary = Color.White,
-    onPrimary = Color.Black,
-    background = Color.Black,
-    onBackground = Color.White,
-    surface = Color(0xFF0D0D0F),
-    onSurface = Color.White,
-    surfaceVariant = Color(0xFF1C1C1E),
-    onSurfaceVariant = Color(0xFF8E8E93),
-    outline = Color(0xFF2C2C2E),
+    primary = Color(0xFFFFC857),
+    onPrimary = Color(0xFF1F1500),
+    background = Color(0xFF0B0A16),
+    onBackground = Color(0xFFF4F1FF),
+    surface = Color(0xFF131125),
+    onSurface = Color(0xFFF4F1FF),
+    surfaceVariant = Color(0xFF211D3A),
+    onSurfaceVariant = Color(0xFFA7A1C5),
+    outline = Color(0xFF363056),
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color.Black,
+    primary = Color(0xFF7A4F00),
     onPrimary = Color.White,
-    background = Color.White,
-    onBackground = Color.Black,
-    surface = Color(0xFFF7F7F9),
-    onSurface = Color.Black,
-    surfaceVariant = Color(0xFFF2F2F7),
-    onSurfaceVariant = Color(0xFF6E6E73),
-    outline = Color(0xFFE5E5EA),
+    background = Color(0xFFFFFAF0),
+    onBackground = Color(0xFF17132A),
+    surface = Color(0xFFF8F1E4),
+    onSurface = Color(0xFF17132A),
+    surfaceVariant = Color(0xFFF0E8F7),
+    onSurfaceVariant = Color(0xFF625C7A),
+    outline = Color(0xFFE0D6EC),
 )
 
 /**
@@ -92,7 +93,7 @@ private val LumenTypography = Typography(
     bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp, letterSpacing = 0.3.sp),
     labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 12.sp, letterSpacing = 0.25.sp),
     labelSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 11.sp, letterSpacing = 0.3.sp),
-).withFamily(SFProDisplay)
+).withFamily(FontFamily.SansSerif)
 
 /**
  * SF Pro Display as the app first shipped it, before [SFProDisplay] moved every

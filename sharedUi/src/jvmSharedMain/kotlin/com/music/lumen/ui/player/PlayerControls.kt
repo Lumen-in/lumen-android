@@ -1,5 +1,6 @@
 package com.music.lumen.ui.player
 
+import com.music.lumen.data.LumenPlayback
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -307,6 +308,22 @@ internal fun PlayerScrubber(
             ) {
                 centerLabel()
             }
+            // A-B repeat: tap for A, again for B, again to clear.
+            val loop by LumenPlayback.loop.collectAsStateWithLifecycle()
+            Text(
+                text = when {
+                    loop == null -> "A-B"
+                    loop?.endMs == null -> "A •"
+                    else -> "A-B •"
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = if (loop == null) timeColor else Color.White,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 52.dp)
+                    .clickable { LumenPlayback.tap((shown * durationMs).toLong()) }
+                    .padding(horizontal = 8.dp),
+            )
             val mixingShown by remember { derivedStateOf { mixPulse.cover > 0f } }
             if (mixingShown) {
                 MixingLabel(mixPulse, Modifier.align(Alignment.Center))

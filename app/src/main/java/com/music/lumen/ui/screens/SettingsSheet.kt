@@ -462,23 +462,10 @@ fun SettingsScreen(
     // main page searches every category at once: typed into, it lays out the
     // rows that answer from all of them, as the single page Settings once was.
     val search = SettingsSearch(if (section == null) searchQuery else "", inPage = section != null)
-    search.hidden = setOf(
-        stringResource(R.string.dolby_atmos),
-        stringResource(R.string.bit_perfect_output),
-        stringResource(R.string.prefer_usb_dac),
-        stringResource(R.string.dac_volume),
-        stringResource(R.string.usb_allow_fixed_volume),
-        stringResource(R.string.convert_for_limited_dac),
-        stringResource(R.string.automix),
-        stringResource(R.string.automix_model),
-        stringResource(R.string.automix_performance),
-        stringResource(R.string.drive_backup_title),
-        stringResource(R.string.connect_to_pc),
-        stringResource(R.string.wear_os_section),
-    )
+    search.hidden = emptySet()
     val searching = section == null && searchQuery.isNotBlank()
     fun shows(category: SettingsCategory) = section == category || searching
-    val watchAvailable = false
+    val watchAvailable = remember { WatchInstaller.available(context) }
 
     // What is left after a keystroke is a different list, and the offset the
     // last one was scrolled to means nothing in it.
@@ -1050,6 +1037,19 @@ fun SettingsScreen(
                         onClick = { onOpenChoice(SettingsChoiceKind.AUTOMIX_PERFORMANCE) },
                     )
                 }
+            }
+            val sponsorTitle = stringResource(R.string.sponsorblock_title)
+            row(sponsorTitle, "sponsorblock") {
+                val sponsorBlock by AppSettings.sponsorBlock.collectAsStateWithLifecycle()
+                SettingsRow(
+                    icon = SfIcons.VolumeOff,
+                    title = sponsorTitle,
+                    subtitle = stringResource(R.string.sponsorblock_subtitle),
+                    trailing = {
+                        IosSwitch(checked = sponsorBlock, onCheckedChange = AppSettings::setSponsorBlock)
+                    },
+                    onClick = { AppSettings.setSponsorBlock(!sponsorBlock) },
+                )
             }
             val skipSilenceTitle = stringResource(R.string.skip_silence)
             row(skipSilenceTitle, "silence") {
@@ -2418,8 +2418,8 @@ fun SettingsScreen(
                     append("RISHABH SAH")
                 }
                 append("\n")
-                withLink(LinkAnnotation.Url("https://github.com/TeamBitChord/BitChord", linkStyles)) {
-                    append("Based on BitChord (GPL-3.0)")
+                withLink(LinkAnnotation.Url("https://github.com/Lumen-in/lumen-android/blob/lumen-bitchord/NOTICE", linkStyles)) {
+                    append("Licences and credits (GPL-3.0)")
                 }
                 append("\n~YouTube Music & Listen Together Backend")
             },

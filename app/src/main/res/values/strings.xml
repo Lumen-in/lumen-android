@@ -1655,5 +1655,7 @@
     <string name="connect_footer">Works on the same Wi-Fi or Ethernet network, on this phone\'s hotspot, and over USB tethering. A paired PC reconnects by itself, even after a restart or an IP address change.</string>
     <string name="connect_download_pc">Download Lumen for PC</string>
     <string name="connect_download_pc_subtitle">The desktop app, free on GitHub</string>
-    <string name="lumen_jam_notice">Jam uses the Listen Together server run by the Lumen project, not a Lumen server. Party member names and what the party plays are sent to it.</string>
+    <string name="lumen_jam_notice">Jam uses the Listen Together server run by another open-source project, not a Lumen server (see Licences). Party member names and what the party plays are sent to it.</string>
+    <string name="sponsorblock_title">SponsorBlock</string>
+    <string name="sponsorblock_subtitle">Skip talking and sponsor parts in music videos</string>
 </resources>
