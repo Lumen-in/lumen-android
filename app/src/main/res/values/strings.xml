@@ -154,10 +154,10 @@
     <string name="dolby_atmos_open_failed">Couldn’t open Dolby Atmos settings</string>
     <string name="update_available">Update available: v%1$s</string>
     <string name="software_update">Software Update</string>
-    <string name="update_available_body">bitchord %1$s is available to download.</string>
-    <string name="update_downloading_body">Downloading bitchord %1$s…</string>
-    <string name="update_ready_body">bitchord %1$s is ready to install.</string>
-    <string name="update_failed_body">Couldn’t download bitchord %1$s.</string>
+    <string name="update_available_body">Lumen %1$s is available to download.</string>
+    <string name="update_downloading_body">Downloading Lumen %1$s…</string>
+    <string name="update_ready_body">Lumen %1$s is ready to install.</string>
+    <string name="update_failed_body">Couldn’t download Lumen %1$s.</string>
     <string name="download_now">Download Now</string>
     <string name="install_now">Install Now</string>
     <string name="later">Later</string>
@@ -1655,5 +1655,5 @@
     <string name="connect_footer">Works on the same Wi-Fi or Ethernet network, on this phone\'s hotspot, and over USB tethering. A paired PC reconnects by itself, even after a restart or an IP address change.</string>
     <string name="connect_download_pc">Download Lumen for PC</string>
     <string name="connect_download_pc_subtitle">The desktop app, free on GitHub</string>
-    <string name="lumen_jam_notice">Jam uses the Listen Together server run by the BitChord project, not a Lumen server. Party member names and what the party plays are sent to it.</string>
+    <string name="lumen_jam_notice">Jam uses the Listen Together server run by the Lumen project, not a Lumen server. Party member names and what the party plays are sent to it.</string>
 </resources>
