@@ -684,7 +684,7 @@ internal fun TransportRow(
     compact: Boolean = false,
     animationsActive: Boolean = true,
 ) {
-    val playSize = if (compact) 58.dp else 74.dp
+    val playSize = if (compact) 34.dp else 42.dp
     val playTouch = if (compact) 76.dp else 92.dp
     val skipSize = if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
@@ -727,6 +727,15 @@ internal fun TransportRow(
                 )
             }
         } else {
+            Box(
+                Modifier.size(playTouch)
+                    .background(
+                        Brush.linearGradient(listOf(Color(0xFFFF5A4D), Color(0xFFE5142E), Color(0xFF8C0016))),
+                        CircleShape,
+                    )
+                    .border(1.5.dp, Color.White.copy(alpha = 0.35f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
             TransportGlyph(
                 icon = if (isPlaying) Res.drawable.ic_player_pause else Res.drawable.ic_player_play,
                 contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
@@ -736,6 +745,7 @@ internal fun TransportRow(
                 haptic = if (isPlaying) Haptic.Pause else Haptic.Resume,
                 playPauseMotion = playPauseMotion,
             )
+            }
         }
         TransportGlyph(
             icon = Res.drawable.ic_player_next,
@@ -820,7 +830,12 @@ internal fun PlayerActionRow(
     val inParty = rememberPartyBadge().inParty
     // Just the output glyph in the middle.
     val compact = !showPartyButton && !inParty
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    BoxWithConstraints(
+        Modifier.fillMaxWidth()
+            .background(Color.Black.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
+            .border(1.dp, Color(0xFFFF3B47).copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+            .padding(vertical = 4.dp),
+    ) {
         // Keep the original output/party spacing and the closer inset for a
         // lone output glyph. Only party visibility changes the spacing now.
         val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(3)) / 4).coerceAtLeast(0.dp)

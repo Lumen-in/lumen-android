@@ -261,7 +261,7 @@ private fun StationTile(
                 Icon(
                     painter = painterResource(Res.drawable.ic_logo),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = Color.Unspecified,
                     modifier = Modifier
                         .fillMaxWidth(TILE_LOGO_FRACTION)
                         .aspectRatio(LOGO_ASPECT),

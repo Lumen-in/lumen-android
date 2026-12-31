@@ -24,29 +24,29 @@ import com.music.lumen.data.settings.AppFont
 // spots (Replay's rank badge) that want that specific red regardless of theme.
 val AccentRed = Color(0xFFFA2D48)
 
-// Lumen's own palette: firefly amber on a night-violet ground.
+// Lumen's own palette: the icon's red on a warm black.
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFFFC857),
-    onPrimary = Color(0xFF1F1500),
-    background = Color(0xFF0B0A16),
-    onBackground = Color(0xFFF4F1FF),
-    surface = Color(0xFF131125),
-    onSurface = Color(0xFFF4F1FF),
-    surfaceVariant = Color(0xFF211D3A),
-    onSurfaceVariant = Color(0xFFA7A1C5),
-    outline = Color(0xFF363056),
+    primary = Color(0xFFFF3B47),
+    onPrimary = Color.White,
+    background = Color(0xFF0B0709),
+    onBackground = Color(0xFFFFF3F3),
+    surface = Color(0xFF160D10),
+    onSurface = Color(0xFFFFF3F3),
+    surfaceVariant = Color(0xFF261418),
+    onSurfaceVariant = Color(0xFFBFA3A8),
+    outline = Color(0xFF45242B),
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF7A4F00),
+    primary = Color(0xFFC20E24),
     onPrimary = Color.White,
-    background = Color(0xFFFFFAF0),
-    onBackground = Color(0xFF17132A),
-    surface = Color(0xFFF8F1E4),
-    onSurface = Color(0xFF17132A),
-    surfaceVariant = Color(0xFFF0E8F7),
-    onSurfaceVariant = Color(0xFF625C7A),
-    outline = Color(0xFFE0D6EC),
+    background = Color(0xFFFFF8F7),
+    onBackground = Color(0xFF22090D),
+    surface = Color(0xFFFCEDEC),
+    onSurface = Color(0xFF22090D),
+    surfaceVariant = Color(0xFFF7E0E0),
+    onSurfaceVariant = Color(0xFF7A5459),
+    outline = Color(0xFFEBCBCC),
 )
 
 /**
