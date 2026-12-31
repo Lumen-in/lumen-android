@@ -13,7 +13,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Lumen-APK
-          run-id: "52949478300"
+          run-id: "52959110104"
           github-token: ${{ github.token }}
           path: apk
       - name: Create the release
@@ -21,6 +21,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp "$(find apk -name '*universal*.apk' | head -1)" Lumen.apk
-          gh release create v1.12 Lumen.apk --repo "$GITHUB_REPOSITORY" \
-            --target main --latest --title "Lumen for Android" \
-            --notes "Lumen for Android, licensed under GPL-3.0. Source for this APK: https://github.com/Lumen-in/lumen-android/tree/e700426 (credits in NOTICE). Uninstall any older test build before installing."
+          gh release create v0.6.7 Lumen.apk --repo "$GITHUB_REPOSITORY" \
+            --target 34b43fc11bf7f8d80b26cddaf8c849c0acc6d411 --latest --title "Lumen 6.7 for Android" \
+            --notes "Lumen for Android, licensed under GPL-3.0. Source for this APK: https://github.com/Lumen-in/lumen-android/tree/34b43fc11bf7f8d80b26cddaf8c849c0acc6d411 (credits in NOTICE). Uninstall any older build before installing."
