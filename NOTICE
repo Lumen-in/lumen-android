@@ -1,7 +1,7 @@
 Lumen for Android is a modified version of BitChord v1.12 by TeamBitChord
 (https://github.com/TeamBitChord/BitChord), licensed under GPL-3.0 (see LICENSE).
 Modified in December 2026: renamed, new icon, song-colour ring and fireflies.
-Its settings screens hide features Lumen does not offer; liquid glass is on by default.
+Liquid glass is on by default.
 
 Jam (Listen Together) uses the server run by the BitChord project.
 Modified in December 2026: A-B repeat, SponsorBlock and a new colour theme.

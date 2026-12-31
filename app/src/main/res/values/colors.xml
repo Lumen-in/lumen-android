@@ -8,6 +8,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <!-- Lumen's red, from the launcher icon's gradient: Android Auto's accent. -->
-    <color name="bitchord_red">#FFFA233B</color>
-    <color name="bitchord_red_light">#FFFB5C74</color>
+    <color name="bitchord_red">#FFFFB938</color>
+    <color name="bitchord_red_light">#FFFFD27A</color>
 </resources>
