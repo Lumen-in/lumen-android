@@ -827,111 +827,50 @@ internal fun PlayerActionRow(
     onOpenListenTogetherMembers: () -> Unit,
 ) {
     val showPartyButton by PlayerSettings.showListenTogetherButton.collectAsStateWithLifecycle()
-    val inParty = rememberPartyBadge().inParty
-    // Just the output glyph in the middle.
-    val compact = !showPartyButton && !inParty
-    BoxWithConstraints(
-        Modifier.fillMaxWidth()
-            .background(Color.Black.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
-            .border(1.dp, Color(0xFFFF3B47).copy(alpha = 0.55f), RoundedCornerShape(18.dp))
-            .padding(vertical = 4.dp),
+    val badge = rememberPartyBadge()
+    // The Windows app's row of tabs under the cover.
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Keep the original output/party spacing and the closer inset for a
-        // lone output glyph. Only party visibility changes the spacing now.
-        val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(3)) / 4).coerceAtLeast(0.dp)
-        val compactInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(2)) / 4).coerceAtLeast(0.dp)
-        val closeIn = compactInset - edgeInset
-        // Held as State and read only in the glyphs' placement, so the slide
-        // re-places two glyphs a frame rather than recomposing and remeasuring
-        // the row — the capsule's own animation included — on every one.
-        val compactness = animateFloatAsState(
-            targetValue = if (compact) 1f else 0f,
-            // In step with the capsule's own width change.
-            animationSpec = tween(220),
-            label = "actionRowCompact",
-        )
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = edgeInset),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier
-                    .align(Alignment.CenterStart)
-                    .offset { IntOffset((closeIn.toPx() * compactness.value).roundToInt(), 0) },
-            ) {
-                BottomGlyph(
-                    icon = LumenIcons.LyricsQuote,
-                    contentDescription = stringResource(if (lyricsOpen) Res.string.close_lyrics else Res.string.open_lyrics),
-                    // Lyrics and the queue are two things to show in one place, so
-                    // opening either closes the other; lit to say which is up.
-                    onClick = onToggleLyrics,
-                    highlighted = lyricsOpen,
-                    vibrant = true,
-                )
-            }
-            OutputPartyPill(
-                onOutput = onOpenOutput,
-                onParty = onListenTogether,
-                onOpenMembers = onOpenListenTogetherMembers,
+        LumenChip("Lyrics", lyricsOpen, Modifier.weight(1f), onToggleLyrics)
+        LumenChip("Output", false, Modifier.weight(1f), onOpenOutput)
+        if (showPartyButton || badge.inParty) {
+            LumenChip(
+                if (badge.inParty) "Jam ${badge.members}" else "Jam",
+                badge.inParty,
+                Modifier.weight(1f),
+                if (badge.inParty) onOpenListenTogetherMembers else onListenTogether,
             )
-            val (badgeIcon, badgeStatus) = when {
-                repeatMode == RepeatModes.ONE -> LumenIcons.QueueRepeatOne to Res.string.repeat_one
-                shuffleEnabled -> LumenIcons.QueueShuffle to Res.string.shuffle_on
-                repeatMode == RepeatModes.ALL -> LumenIcons.QueueRepeat to Res.string.repeat_all
-                else -> null to null
-            }
-            // AutoPlay takes the opposite corner, so it shows beside whichever
-            // of shuffle and repeat is up rather than competing for one spot.
-            val anyBadge = badgeIcon != null || autoplayEnabled
-            // Keep the glyphs' shared artwork blend, but lay the press disc
-            // behind that layer so its translucency isn't dodged with the ink.
-            val blendInParent = anyBadge && LocalPlayerChrome.current
-            val status = listOfNotNull(
-                badgeStatus?.let { stringResource(it) },
-                if (autoplayEnabled) stringResource(Res.string.autoplay_on) else null,
-            ).joinToString(", ").takeIf { it.isNotEmpty() && !queueOpen }
-            Box(
-                Modifier
-                    .align(Alignment.CenterEnd)
-                    .offset { IntOffset(-(closeIn.toPx() * compactness.value).roundToInt(), 0) }
-                    .then(if (badgeIcon != null) Modifier.queueRepeatDisc(queueRepeatBadgePresence) else Modifier)
-                    .then(if (autoplayEnabled) Modifier.queueRepeatDisc(queueAutoplayBadgePresence, bottom = true) else Modifier)
-                    .then(
-                        when {
-                            blendInParent && queueOpen && !BOTTOM_ROW_BRIGHT -> Modifier.additiveChrome(true)
-                            blendInParent -> Modifier.brightRowChrome(blendInParent)
-                            // Even in plain mode, the cut-out must erase only queue ink.
-                            anyBadge -> Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                            else -> Modifier
-                        },
-                    ),
-            ) {
-                BottomGlyph(
-                    icon = LumenIcons.Queue,
-                    contentDescription = stringResource(Res.string.up_next),
-                    onClick = onToggleQueue,
-                    highlighted = queueOpen,
-                    haptic = if (queueOpen) Haptic.Tap else Haptic.Expand,
-                    vibrant = true,
-                    statusDescription = status,
-                    blendInParent = blendInParent,
-                )
-                if (badgeIcon != null) {
-                    // Draw above the selected cut-out, not into it. This overlay
-                    // measures only after the unchanged button fixes the size.
-                    QueueRepeatBadge(badgeIcon, queueRepeatBadgePresence, blendInParent, Modifier.matchParentSize())
-                }
-                if (autoplayEnabled) {
-                    QueueRepeatBadge(
-                        LumenIcons.Infinity,
-                        queueAutoplayBadgePresence,
-                        blendInParent,
-                        Modifier.matchParentSize(),
-                        bottom = true,
-                    )
-                }
-            }
         }
+        LumenChip(stringResource(Res.string.up_next), queueOpen, Modifier.weight(1f), onToggleQueue)
+    }
+}
+
+@Composable
+private fun LumenChip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    val haptics = rememberHaptics()
+    Box(
+        modifier
+            .clip(shape)
+            .background(Color.White.copy(alpha = if (selected) 0.30f else 0.10f))
+            .border(1.dp, Color.White.copy(alpha = if (selected) 0.75f else 0.20f), shape)
+            .clickable {
+                haptics.play(Haptic.Tap)
+                onClick()
+            }
+            .padding(vertical = 10.dp, horizontal = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

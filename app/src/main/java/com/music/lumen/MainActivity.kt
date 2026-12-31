@@ -12,6 +12,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import com.music.lumen.ui.components.lumenAurora
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -3098,7 +3099,12 @@ private fun LumenApp(
             // player starts to come down and this draws again.
             .drawWithContent {
                 if (!coveredByPlayer) drawContent()
-            },
+            }
+            .lumenAurora(
+                com.music.lumen.ui.player.rememberArtworkColors(
+                    com.music.lumen.ui.components.rememberRemoteArtworkUrl(player.song),
+                ).colors,
+            ),
     ) {
         // A pushed page replaces the tab content but leaves the tab bar and
         // mini player in place.
@@ -4539,54 +4545,13 @@ private fun LumenApp(
                     }
 
                     val miniArtwork = rememberMiniAutoMixArtwork(player.song, player.queue, player.queueIndex)
-                    if (glassActive) Column(
+                    var menuOpen by rememberSaveable { mutableStateOf(false) }
+                    val lumenAccent = com.music.lumen.ui.player.rememberArtworkColors(
+                        com.music.lumen.ui.components.rememberRemoteArtworkUrl(player.song),
+                    ).colors.first()
+                    Column(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .widthIn(max = FLOATING_BAR_MAX_WIDTH)
-                            .fillMaxWidth()
-                            .onSizeChanged { floatingBarsHeight.intValue = it.height },
-                    ) {
-                        QueueActionNoticeHost(queueNotice)
-                        // Liquid glass replaces the two stacked bars with the single
-                        // component they are stacked to imitate: the now playing
-                        // controls dock into the tab bar rather than riding above it,
-                        // and the pair folds together on scroll. See [GlassNavBar].
-                        GlassNavBar(
-                            tabs = tabs,
-                            selectedIndex = selectedTab,
-                            onTabSelected = onTabSelected,
-                            scrollConnection = navBarScroll,
-                            song = player.song,
-                            isPlaying = player.isPlaying,
-                            isLoading = playPauseBusy,
-                            animationsActive = !showNowPlaying,
-                            onPlayPause = {
-                                togglePlayPause()
-                            },
-                            onNext = { controller?.seekToNextMediaItem() },
-                            onPrevious = { controller?.seekToPrevious() },
-                            onExpand = if (reducePlayerMotion) {
-                                { showNowPlaying = true }
-                            } else {
-                                playerSheetMotion::open
-                            },
-                            controlsLocked = controlsLocked,
-                            onBlockedControl = showHostOnlyNotice,
-                            dock = activeDock,
-                            pull = playerSheetMotion.takeIf { !reducePlayerMotion },
-                            modifier = Modifier.fillMaxWidth(),
-                            onActiveTabTap = onActiveTabTap,
-                            autoMixArtwork = miniArtwork,
-                        )
-                    } else Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            // Capped and centred rather than run to the page's edges
-                            // — see [FLOATING_BAR_MAX_WIDTH]. It sits on the Column
-                            // rather than on each bar so the two are held to the same
-                            // width and keep the shared left and right edge they have
-                            // on a phone. Before fillMaxWidth, so the fill has
-                            // already been bounded by the time it is applied.
                             .widthIn(max = FLOATING_BAR_MAX_WIDTH)
                             .fillMaxWidth()
                             .onSizeChanged { floatingBarsHeight.intValue = it.height },
@@ -4619,14 +4584,34 @@ private fun LumenApp(
                             )
                             Spacer(Modifier.height(8.dp))
                         }
-                        FloatingBottomBar(
-                            tabs = tabs,
-                            selectedIndex = selectedTab,
-                            hazeState = hazeState,
-                            onTabSelected = onTabSelected,
-                            onActiveTabTap = onActiveTabTap,
+                        com.music.lumen.ui.components.LumenNavBar(
+                            current = tabs[selectedTab.coerceIn(0, tabs.lastIndex)],
+                            accent = lumenAccent,
+                            onOpenMenu = { menuOpen = true },
+                            search = tabs[TAB_SEARCH],
+                            onSearch = { onTabSelected(TAB_SEARCH) },
+                            onTitleTap = {
+                                onTabSelected(selectedTab)
+                                onActiveTabTap()
+                            },
                         )
                     }
+                    val settingsLabel = stringResource(R.string.settings)
+                    com.music.lumen.ui.components.LumenSidebar(
+                        open = menuOpen,
+                        accent = lumenAccent,
+                        items = tabs.mapIndexed { index, tab ->
+                            com.music.lumen.ui.components.SidebarItem(tab.label, tab.icon, index == selectedTab) {
+                                onTabSelected(index)
+                            }
+                        } + com.music.lumen.ui.components.SidebarItem(historyLabel, com.music.lumen.ui.icons.SfIcons.History, false) {
+                            navigator.push(AppRoute.History)
+                            viewModel.loadHistory()
+                        } + com.music.lumen.ui.components.SidebarItem(settingsLabel, com.music.lumen.ui.icons.SfIcons.Settings, false) {
+                            navigator.push(AppRoute.Settings)
+                        },
+                        onDismiss = { menuOpen = false },
+                    )
                 }
 
             }
