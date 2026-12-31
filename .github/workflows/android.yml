@@ -1,6 +1,7 @@
 name: Lumen APK (Lumen base)
 on:
   push:
+    paths-ignore: ['.github/workflows/**']
   workflow_dispatch:
 jobs:
   build:
