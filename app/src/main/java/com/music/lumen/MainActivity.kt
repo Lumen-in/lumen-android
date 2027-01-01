@@ -12,7 +12,6 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import com.music.lumen.ui.components.lumenAurora
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -2649,8 +2648,9 @@ private fun LumenApp(
             ?.let { AppleArtistArtRepository.cached(it.browseId) }
     }
     val detailPalette = rememberArtworkPalette(
-        imageUrl = detailApple?.heroUrl ?: topDetail?.thumbnailUrl,
-        keyColors = if (disableArtistVideo) detailApple?.stillKeyColors else detailApple?.keyColors(),
+        imageUrl = com.music.lumen.ui.player.LumenLive.art ?: detailApple?.heroUrl ?: topDetail?.thumbnailUrl,
+        keyColors = if (com.music.lumen.ui.player.LumenLive.art != null) null
+        else if (disableArtistVideo) detailApple?.stillKeyColors else detailApple?.keyColors(),
     )
 
     // One set of numbers for the cards, the page, the stories and the shared
@@ -3100,11 +3100,6 @@ private fun LumenApp(
             .drawWithContent {
                 if (!coveredByPlayer) drawContent()
             }
-            .lumenAurora(
-                com.music.lumen.ui.player.rememberArtworkColors(
-                    com.music.lumen.ui.components.rememberRemoteArtworkUrl(player.song),
-                ).colors,
-            ),
     ) {
         // A pushed page replaces the tab content but leaves the tab bar and
         // mini player in place.
@@ -4551,9 +4546,17 @@ private fun LumenApp(
 
                     val miniArtwork = rememberMiniAutoMixArtwork(player.song, player.queue, player.queueIndex)
                     var menuOpen by rememberSaveable { mutableStateOf(false) }
-                    val lumenAccent = com.music.lumen.ui.player.rememberArtworkColors(
-                        com.music.lumen.ui.components.rememberRemoteArtworkUrl(player.song),
-                    ).colors.first()
+                    val lumenArt = com.music.lumen.ui.components.rememberRemoteArtworkUrl(player.song)
+                    val lumenColors = com.music.lumen.ui.player.rememberArtworkColors(lumenArt).colors
+                    val lumenAccent = com.music.lumen.ui.player.lumenVivid(lumenColors.first())
+                    androidx.compose.runtime.SideEffect {
+                        com.music.lumen.ui.player.LumenLive.art = lumenArt
+                        com.music.lumen.ui.player.LumenLive.accent = lumenAccent
+                    }
+                    val reduceMotion by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+                    if (!coveredByPlayer) {
+                        com.music.lumen.ui.components.LumenAurora(lumenColors, moving = !reduceMotion)
+                    }
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)

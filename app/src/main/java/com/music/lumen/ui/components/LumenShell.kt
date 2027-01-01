@@ -1,5 +1,13 @@
 package com.music.lumen.ui.components
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -40,7 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
@@ -53,31 +61,44 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.music.lumen.R
 
-/** The song's colours washing over the whole app, like the aurora on Windows. */
+/** The song's colours drifting over the whole app, like the aurora on Windows. */
 @Composable
-fun Modifier.lumenAurora(colors: List<Color>): Modifier {
+fun LumenAurora(colors: List<Color>, moving: Boolean) {
     val fallback = listOf(Color(0xFFE5142E), Color(0xFF7A1FA2), Color(0xFF1E5BD6))
     val source = colors.ifEmpty { fallback }
     val first by animateColorAsState(source[0], tween(900), label = "aurora1")
     val second by animateColorAsState(source[1 % source.size], tween(900), label = "aurora2")
     val third by animateColorAsState(source[2 % source.size], tween(900), label = "aurora3")
-    return drawWithContent {
-        drawContent()
-        // Screen blend: dark backgrounds take the colour, text and covers stay readable.
-        fun glow(color: Color, x: Float, y: Float, alpha: Float) {
-            val centre = Offset(size.width * x, size.height * y)
-            val radius = size.maxDimension * 0.55f
-            drawCircle(
-                Brush.radialGradient(listOf(color.copy(alpha = alpha), Color.Transparent), centre, radius),
-                radius,
-                centre,
-                blendMode = BlendMode.Screen,
-            )
-        }
-        glow(first, 0f, 0.05f, 0.30f)
-        glow(second, 1f, 0.45f, 0.22f)
-        glow(third, 0.15f, 1f, 0.28f)
+    val turn = if (moving) {
+        rememberInfiniteTransition(label = "aurora").animateFloat(
+            initialValue = 0f,
+            targetValue = (2 * PI).toFloat(),
+            animationSpec = infiniteRepeatable(tween(14_000, easing = LinearEasing)),
+            label = "auroraTurn",
+        )
+    } else {
+        null
     }
+    // A layer of its own, so each frame redraws this wash and nothing under it.
+    Box(
+        Modifier.fillMaxSize().graphicsLayer().drawBehind {
+            val t = turn?.value ?: 0f
+            // Screen blend: dark backgrounds take the colour, text and covers stay readable.
+            fun glow(color: Color, x: Float, y: Float, alpha: Float) {
+                val centre = Offset(size.width * x, size.height * y)
+                val radius = size.maxDimension * 0.55f
+                drawCircle(
+                    Brush.radialGradient(listOf(color.copy(alpha = alpha), Color.Transparent), centre, radius),
+                    radius,
+                    centre,
+                    blendMode = BlendMode.Screen,
+                )
+            }
+            glow(first, 0.25f + 0.35f * cos(t), 0.20f + 0.15f * sin(t), 0.34f)
+            glow(second, 0.75f + 0.30f * cos(t + 2.1f), 0.50f + 0.25f * sin(t + 2.1f), 0.28f)
+            glow(third, 0.40f + 0.40f * cos(t + 4.2f), 0.85f + 0.12f * sin(t + 4.2f), 0.32f)
+        },
+    )
 }
 
 private fun glass(accent: Color) = Brush.verticalGradient(

@@ -322,7 +322,7 @@ private fun FeatureCard(
     onLongPress: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val palette = rememberArtworkPalette(item.thumbnailUrl, artPx = HEADER_ART_PX)
+    val palette = rememberArtworkPalette(com.music.lumen.ui.player.LumenLive.art ?: item.thumbnailUrl, artPx = HEADER_ART_PX)
     val shape = RoundedCornerShape(FEATURE_CORNER)
     Column(
         modifier = modifier

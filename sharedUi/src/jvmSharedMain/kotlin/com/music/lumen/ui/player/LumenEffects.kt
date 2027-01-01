@@ -1,5 +1,6 @@
 package com.music.lumen.ui.player
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -73,4 +74,17 @@ fun Modifier.lumenFireflies(count: Int = 28): Modifier = ticking { t ->
         drawCircle(Color.White, r * 2.4f, at, alpha = 0.14f * blink)
         drawCircle(Color.White, r, at, alpha = 0.25f + 0.65f * blink)
     }
+}
+
+/** What is playing, for every screen that takes its colours from the song. */
+object LumenLive {
+    var art by mutableStateOf<String?>(null)
+    var accent by mutableStateOf(Color(0xFFE5142E))
+}
+
+/** [color] brought up to full brightness, so a dark cover still gives a light that shows. */
+fun lumenVivid(color: Color): Color {
+    val top = maxOf(color.red, color.green, color.blue)
+    if (top < 0.05f) return Color(0xFFE5142E)
+    return Color(color.red / top, color.green / top, color.blue / top)
 }

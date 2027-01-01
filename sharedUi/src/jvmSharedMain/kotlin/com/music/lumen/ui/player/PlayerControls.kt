@@ -1,5 +1,6 @@
 package com.music.lumen.ui.player
 
+import androidx.compose.ui.draw.drawBehind
 import com.music.lumen.data.LumenPlayback
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.graphics.graphicsLayer
@@ -697,8 +698,12 @@ internal fun TransportRow(
         active = animationsActive && !isLoading && playVector.root.size > 0 && pauseVector.root.size > 0,
         reduceMotion = reduceAnimation,
     )
+    val accent = LumenLive.accent
+    val deck = RoundedCornerShape(40.dp)
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.10f), accent.copy(alpha = 0.28f), accent.copy(alpha = 0.10f))), deck)
+            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.40f), accent.copy(alpha = 0.35f))), deck),
         // SpaceAround, not SpaceEvenly: the outer margins take half a gap, so
         // the three buttons spread a little further apart from each other.
         horizontalArrangement = Arrangement.SpaceAround,
@@ -729,11 +734,19 @@ internal fun TransportRow(
         } else {
             Box(
                 Modifier.size(playTouch)
+                    // A halo in the song's colour round a squared-off key.
+                    .drawBehind {
+                        drawCircle(
+                            Brush.radialGradient(listOf(accent.copy(alpha = 0.75f), Color.Transparent), radius = size.minDimension * 0.78f),
+                            radius = size.minDimension * 0.78f,
+                        )
+                    }
+                    .padding(8.dp)
                     .background(
-                        Brush.linearGradient(listOf(Color(0xFFFF5A4D), Color(0xFFE5142E), Color(0xFF8C0016))),
-                        CircleShape,
+                        Brush.linearGradient(listOf(accent.copy(alpha = 0.95f), accent.copy(alpha = 0.55f))),
+                        RoundedCornerShape(if (isPlaying) 24.dp else 40.dp),
                     )
-                    .border(1.5.dp, Color.White.copy(alpha = 0.35f), CircleShape),
+                    .border(2.dp, Color.White.copy(alpha = 0.75f), RoundedCornerShape(if (isPlaying) 24.dp else 40.dp)),
                 contentAlignment = Alignment.Center,
             ) {
             TransportGlyph(
@@ -776,8 +789,13 @@ internal fun VolumeRow(
     onValueChangeFinished: () -> Unit,
 ) {
     val chrome = LocalPlayerChrome.current
+    val accent = LumenLive.accent
+    val capsule = RoundedCornerShape(50)
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .background(Color.White.copy(alpha = 0.09f), capsule)
+            .border(1.dp, accent.copy(alpha = 0.55f), capsule)
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -795,9 +813,9 @@ internal fun VolumeRow(
             idleHeight = 6.dp,
             activeHeight = 10.dp,
             modifier = Modifier.weight(1f),
-            vibrant = ink != null,
-            activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
-            inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
+            vibrant = false,
+            activeColor = accent,
+            inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.22f),
         )
         Spacer(Modifier.width(10.dp))
         Icon(
@@ -829,9 +847,13 @@ internal fun PlayerActionRow(
     val showPartyButton by PlayerSettings.showListenTogetherButton.collectAsStateWithLifecycle()
     val badge = rememberPartyBadge()
     // The Windows app's row of tabs under the cover.
+    val bar = RoundedCornerShape(22.dp)
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth()
+            .background(Color.Black.copy(alpha = 0.28f), bar)
+            .border(1.dp, Color.White.copy(alpha = 0.18f), bar)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         LumenChip("Lyrics", lyricsOpen, Modifier.weight(1f), onToggleLyrics)
         LumenChip("Output", false, Modifier.weight(1f), onOpenOutput)
@@ -849,13 +871,12 @@ internal fun PlayerActionRow(
 
 @Composable
 private fun LumenChip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(18.dp)
     val haptics = rememberHaptics()
     Box(
         modifier
             .clip(shape)
-            .background(Color.White.copy(alpha = if (selected) 0.30f else 0.10f))
-            .border(1.dp, Color.White.copy(alpha = if (selected) 0.75f else 0.20f), shape)
+            .background(if (selected) LumenLive.accent.copy(alpha = 0.75f) else Color.Transparent)
             .clickable {
                 haptics.play(Haptic.Tap)
                 onClick()

@@ -1,5 +1,7 @@
 package com.music.lumen.ui.player
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
@@ -232,7 +234,7 @@ private const val UNSUNG_ALPHA_STRIP = 0.55f
  * — so a line of quick syllables has no glow at all and a carried note lights
  * up letter by letter, which is where the light was always meant to come from.
  */
-private const val GLOW_ALPHA = 0.62f
+private const val GLOW_ALPHA = 1f
 
 /**
  * How far the bloom spreads off a letter. Tight, because it is a letter's worth
@@ -251,6 +253,10 @@ private val GLOW_RADIUS = 6.dp
  * padding and row spacing.
  */
 private val GLOW_ROOM = 10.dp
+
+/** The light thrown by the line being read, in the song's colour. */
+private fun lumenLyricShadow(strength: Float) =
+    Shadow(color = LumenLive.accent.copy(alpha = strength.coerceIn(0f, 1f)), offset = Offset.Zero, blurRadius = 36f)
 
 /** Applies group alpha while leaving [outset] available for draw overflow. */
 private fun Modifier.alphaLayerWithOutset(alpha: () -> Float, outset: Dp): Modifier = drawWithCache {
@@ -337,7 +343,7 @@ private val WIPE_FEATHER = 30.dp
  * words moving under the sweep, little enough that nothing appears to come
  * loose from the line it belongs to.
  */
-private val WORD_RISE = 2.dp
+private val WORD_RISE = 4.dp
 
 /**
  * How much further up a row is opened when it holds a word being animated
@@ -942,6 +948,32 @@ private fun SweptLyricLine(
             onTextLayout = { layout = it },
             modifier = riseAgainst(room),
         )
+        // The heavy bloom: what has been sung, blurred twice in the song's colour.
+        if (glowAlpha > 0.01f && glowRadius > 0.dp) {
+            for (spread in listOf(22.dp, 9.dp)) {
+                Text(
+                    text = line.text,
+                    style = style,
+                    color = LumenLive.accent,
+                    maxLines = maxLines,
+                    overflow = overflow,
+                    modifier = Modifier
+                        .graphicsLayer { alpha = glowAlpha }
+                        .blur(spread, BlurredEdgeTreatment.Unbounded)
+                        .then(room)
+                        .drawWithContent {
+                            val position = drawnAt()
+                            when {
+                                position >= line.endMs -> drawContent()
+                                position <= line.timeMs -> Unit
+                                else -> layout?.let {
+                                    sweepTo(it, line.revealedChars(position), line.sweepSpans, false)
+                                }
+                            }
+                        },
+                )
+            }
+        }
         if (glowAlpha > 0.01f) {
             val glowAlphaLayer = if (glowLayerOutset > 0.dp) {
                 Modifier.alphaLayerWithOutset(alpha = { glowAlpha }, outset = glowLayerOutset)
@@ -981,7 +1013,7 @@ private fun SweptLyricLine(
         }
         Text(
             text = line.text,
-            style = style,
+            style = if (glowAlpha > 0.01f) style.copy(shadow = lumenLyricShadow(glowAlpha)) else style,
             color = color,
             maxLines = maxLines,
             overflow = overflow,
@@ -2316,6 +2348,17 @@ internal fun LyricsPanel(
                     animationSpec = tween(durationMillis = 420),
                     label = "lyricGlow",
                 )
+                // The line being read drifts up and down while it is lit.
+                val floating = if (isActive && !reduceAnimation) {
+                    rememberInfiniteTransition(label = "lyricFloat").animateFloat(
+                        initialValue = -1f,
+                        targetValue = 1f,
+                        animationSpec = infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+                        label = "lyricFloatY",
+                    )
+                } else {
+                    null
+                }
                 // No width held back for the swell any more: nothing draws past
                 // its own bounds now that the playing line tops out at 1, so the
                 // text gets the full column and wraps where the panel does.
@@ -2343,7 +2386,7 @@ internal fun LyricsPanel(
                         // Rows with nothing to catch up on never read the clock
                         // at all, so a handover only invalidates the handful of
                         // layers that are actually fanning out.
-                        translationY = if (staggerDelay <= 0f) {
+                        translationY = (floating?.value ?: 0f) * 6.dp.toPx() + if (staggerDelay <= 0f) {
                             0f
                         } else {
                             val elapsed = since.floatValue
@@ -2689,7 +2732,7 @@ private fun PanelVoice(
         var layout by remember(line.text) { mutableStateOf<TextLayoutResult?>(null) }
         Text(
             text = line.text,
-            style = lyricStyle,
+            style = if (glowAlpha > 0.01f) lyricStyle.copy(shadow = lumenLyricShadow(glowAlpha)) else lyricStyle,
             color = Color.White.copy(alpha = lit),
             onTextLayout = { layout = it },
             modifier = modifier.lyricParticles(layout, translationProgress, room).padding(room),

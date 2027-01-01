@@ -438,8 +438,9 @@ fun DetailScreen(
         }
     }
     val palette = rememberArtworkPalette(
-        imageUrl = appleArt?.heroUrl ?: page.thumbnailUrl,
-        keyColors = if (disableArtistVideo) appleArt?.stillKeyColors else appleArt?.keyColors(),
+        imageUrl = com.music.lumen.ui.player.LumenLive.art ?: appleArt?.heroUrl ?: page.thumbnailUrl,
+        keyColors = if (com.music.lumen.ui.player.LumenLive.art != null) null
+        else if (disableArtistVideo) appleArt?.stillKeyColors else appleArt?.keyColors(),
     )
 
     // Narrowing the running order in place — the release equivalent of the
